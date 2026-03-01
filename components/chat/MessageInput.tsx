@@ -167,36 +167,50 @@ export function MessageInput({ onSend, disabled }: MessageInputProps) {
   }
 
   return (
-    <div className="p-4 border-t border-border">
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <Input
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder={isListening ? "Listening..." : "typing. . ."}
-          disabled={disabled}
-          className="flex-1"
-        />
-        <Button
-          type="submit"
-          disabled={disabled || !message.trim()}
-          size="icon"
-        >
-          <Send className="h-4 w-4" />
-        </Button>
+    <div className="p-4 border-t border-border glass">
+      <form onSubmit={handleSubmit} className="flex gap-3">
+        <div className="flex-1 relative">
+          <Input
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={isListening ? "Listening..." : "Ask your question..."}
+            disabled={disabled}
+            className="w-full pr-4 py-6 rounded-xl bg-secondary/50 border-secondary focus:border-primary/50 focus:ring-primary/20 text-[15px] placeholder:text-foreground/40"
+          />
+          {isListening && (
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <div className="w-1.5 h-4 bg-green-500 rounded-full sound-wave-bar" />
+              <div className="w-1.5 h-4 bg-green-500 rounded-full sound-wave-bar" />
+              <div className="w-1.5 h-4 bg-green-500 rounded-full sound-wave-bar" />
+            </div>
+          )}
+        </div>
         <Button
           type="button"
-          variant={isListening ? "default" : "destructive"}
+          variant="outline"
           size="icon"
-          className={isListening ? "bg-green-600 hover:bg-green-700 animate-pulse" : "border-destructive"}
+          className={`h-12 w-12 rounded-xl transition-all duration-200 ${
+            isListening
+              ? "bg-green-600 hover:bg-green-700 border-green-600 text-white"
+              : "bg-secondary/50 border-secondary hover:border-primary/50 hover:bg-secondary"
+          }`}
           onClick={toggleListening}
           disabled={disabled || !isSupported}
           title={!isSupported ? "Speech recognition not supported in this browser" : isListening ? "Stop listening" : "Start voice input"}
         >
-          {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+        </Button>
+        <Button
+          type="submit"
+          disabled={disabled || !message.trim()}
+          size="icon"
+          className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 transition-all duration-200 shadow-lg shadow-primary/20"
+        >
+          <Send className="h-5 w-5" />
         </Button>
       </form>
       {!isSupported && (
-        <p className="text-xs text-destructive mt-2">
+        <p className="text-xs text-foreground/50 mt-2 text-center">
           Speech recognition is not supported in your browser. Try Chrome or Edge.
         </p>
       )}

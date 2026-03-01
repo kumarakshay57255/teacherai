@@ -169,6 +169,86 @@ export async function adminPut<T>(
   })
 }
 
+// Admin file upload helper (multipart/form-data)
+async function adminUpload<T>(
+  endpoint: string,
+  formData: FormData
+): Promise<ApiResponse<T>> {
+  try {
+    const token = getAdminToken()
+    if (!token) {
+      return {
+        error: "Admin authentication required",
+        status: 401,
+      }
+    }
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    })
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        error: data?.message || `Request failed with status ${response.status}`,
+        status: response.status,
+      }
+    }
+
+    return { data, status: response.status }
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Network error",
+      status: 0,
+    }
+  }
+}
+
+// Authenticated file upload helper (multipart/form-data)
+async function authUpload<T>(
+  endpoint: string,
+  formData: FormData
+): Promise<ApiResponse<T>> {
+  try {
+    const token = getAuthToken()
+    if (!token) {
+      return {
+        error: "Authentication required",
+        status: 401,
+      }
+    }
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    })
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      return {
+        error: data?.message || `Request failed with status ${response.status}`,
+        status: response.status,
+      }
+    }
+
+    return { data, status: response.status }
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Network error",
+      status: 0,
+    }
+  }
+}
+
 // ==================== TYPES ====================
 
 // User types
@@ -359,6 +439,21 @@ export interface AdminActionResponse {
   message: string
 }
 
+// Knowledge document types
+export interface KnowledgeUploadResponse {
+  message: string
+  documentId: string
+}
+
+// Voice types
+export interface SpeechToTextResponse {
+  text: string
+}
+
+export interface TextToSpeechResponse {
+  audioUrl: string
+}
+
 // ==================== ADMIN API FUNCTIONS ====================
 
 export const adminApi = {
@@ -380,4 +475,49 @@ export const adminApi = {
   // Activate a user
   activateUser: (userId: string) =>
     adminPut<AdminActionResponse>(`/admin/users/${userId}/activate`),
+
+  // Upload syllabus PDF
+  uploadSyllabus: (
+    file: File,
+    subjectId: string,
+    topicId?: string,
+    subTopicId?: string
+  ) => {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("subjectId", subjectId)
+    if (topicId) formData.append("topicId", topicId)
+    if (subTopicId) formData.append("subTopicId", subTopicId)
+    return adminUpload<KnowledgeUploadResponse>("/admin/syllabus/upload", formData)
+  },
+
+  // Upload chapter PDF
+  uploadChapter: (
+    file: File,
+    subjectId: string,
+    topicId?: string,
+    subTopicId?: string
+  ) => {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("subjectId", subjectId)
+    if (topicId) formData.append("topicId", topicId)
+    if (subTopicId) formData.append("subTopicId", subTopicId)
+    return adminUpload<KnowledgeUploadResponse>("/admin/chapter/upload", formData)
+  },
+}
+
+// ==================== VOICE API FUNCTIONS ====================
+
+export const voiceApi = {
+  // Speech to text (audio file upload)
+  speechToText: (audioFile: File) => {
+    const formData = new FormData()
+    formData.append("file", audioFile)
+    return authUpload<SpeechToTextResponse>("/voice/stt", formData)
+  },
+
+  // Text to speech (returns audio URL)
+  textToSpeech: (text: string) =>
+    authPost<TextToSpeechResponse>("/voice/tts", { text }),
 }

@@ -12,6 +12,7 @@ import {
   Activity,
   Settings,
   ShieldCheck,
+  FileText,
 } from "lucide-react"
 
 interface NavItem {
@@ -23,6 +24,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Home },
   { name: "Students", href: "/admin/students", icon: Users },
+  { name: "Knowledge", href: "/admin/knowledge", icon: FileText },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Chats", href: "/admin/chats", icon: MessageSquare },
   { name: "Subjects", href: "/admin/subjects", icon: BookOpen },

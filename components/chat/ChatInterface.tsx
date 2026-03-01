@@ -5,6 +5,7 @@ import { AIAvatar } from "./AIAvatar"
 import { MessageList } from "./MessageList"
 import { MessageInput } from "./MessageInput"
 import { academicApi, tutorApi, Topic, Subject, User } from "@/lib/api"
+import { BookOpen, ChevronRight, Sparkles, ArrowLeft, GraduationCap, Loader2 } from "lucide-react"
 
 interface Message {
   id: string
@@ -16,6 +17,34 @@ interface Message {
 interface ChatInterfaceProps {
   subjectId?: string
   subjectName?: string
+}
+
+// Map subject names to icons and colors
+const subjectStyles: Record<string, { icon: string; color: string }> = {
+  mathematics: { icon: "📐", color: "#8b5cf6" },
+  maths: { icon: "📐", color: "#8b5cf6" },
+  math: { icon: "📐", color: "#8b5cf6" },
+  science: { icon: "🔬", color: "#10b981" },
+  english: { icon: "📚", color: "#f59e0b" },
+  hindi: { icon: "📖", color: "#ef4444" },
+  history: { icon: "🏛️", color: "#ef4444" },
+  geography: { icon: "🌍", color: "#3b82f6" },
+  physics: { icon: "⚛️", color: "#ec4899" },
+  chemistry: { icon: "🧪", color: "#06b6d4" },
+  biology: { icon: "🧬", color: "#22c55e" },
+  computer: { icon: "💻", color: "#6366f1" },
+  default: { icon: "📘", color: "#7c3aed" },
+}
+
+function getSubjectStyle(name: string): { icon: string; color: string } {
+  const lowerName = name.toLowerCase()
+  if (subjectStyles[lowerName]) return subjectStyles[lowerName]
+  for (const key of Object.keys(subjectStyles)) {
+    if (lowerName.includes(key) || key.includes(lowerName)) {
+      return subjectStyles[key]
+    }
+  }
+  return subjectStyles.default
 }
 
 export function ChatInterface({ subjectId: initialSubjectId, subjectName: initialSubjectName }: ChatInterfaceProps) {
@@ -175,34 +204,55 @@ export function ChatInterface({ subjectId: initialSubjectId, subjectName: initia
   // If no subject selected, show subject selection
   if (!selectedSubject) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="w-full max-w-md p-8">
-          <h2 className="text-2xl font-bold mb-2">Select a Subject</h2>
-          <p className="text-foreground/60 mb-6">Choose a subject to start learning</p>
+      <div className="flex items-center justify-center h-full bg-gradient-to-br from-background via-secondary/30 to-background">
+        <div className="w-full max-w-lg p-8">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shadow-lg shadow-primary/20">
+              <BookOpen className="w-8 h-8 text-white" />
+            </div>
+            <h2 className="text-3xl font-bold gradient-text mb-2">Select a Subject</h2>
+            <p className="text-foreground/60">Choose what you want to learn today</p>
+          </div>
 
           {loadingSubjects ? (
-            <div className="text-center py-8">
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
               <p className="text-foreground/60">Loading subjects...</p>
             </div>
           ) : error ? (
-            <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-              <p className="text-destructive">{error}</p>
+            <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl">
+              <p className="text-destructive text-center">{error}</p>
             </div>
           ) : subjects.length === 0 ? (
-            <div className="p-4 bg-secondary rounded-lg">
+            <div className="glass-card p-6 rounded-xl text-center">
               <p className="text-foreground/60">No subjects available for your class.</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {subjects.map((subject) => (
-                <button
-                  key={subject.id}
-                  onClick={() => handleSubjectSelect(subject)}
-                  className="w-full p-4 text-left bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
-                >
-                  {subject.name}
-                </button>
-              ))}
+            <div className="space-y-3">
+              {subjects.map((subject, index) => {
+                const style = getSubjectStyle(subject.name)
+                return (
+                  <button
+                    key={subject.id}
+                    onClick={() => handleSubjectSelect(subject)}
+                    className="w-full selection-card flex items-center gap-4 text-left group animate-slide-up"
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl transition-transform group-hover:scale-110"
+                      style={{ backgroundColor: style.color + "20" }}
+                    >
+                      {style.icon}
+                    </div>
+                    <div className="flex-1">
+                      <span className="font-medium text-foreground">{subject.name}</span>
+                      <p className="text-xs text-foreground/50">Click to select topic</p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-foreground/30 group-hover:text-primary transition-colors" />
+                  </button>
+                )
+              })}
             </div>
           )}
         </div>
@@ -212,42 +262,68 @@ export function ChatInterface({ subjectId: initialSubjectId, subjectName: initia
 
   // If subject selected but no topic, show topic selection
   if (!selectedTopic) {
+    const subjectStyle = getSubjectStyle(selectedSubject.name)
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="w-full max-w-md p-8">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-2xl font-bold">{selectedSubject.name}</h2>
-            <button
-              onClick={() => setSelectedSubject(null)}
-              className="text-sm text-foreground/60 hover:text-foreground"
+      <div className="flex items-center justify-center h-full bg-gradient-to-br from-background via-secondary/30 to-background">
+        <div className="w-full max-w-lg p-8">
+          {/* Back button and header */}
+          <button
+            onClick={() => setSelectedSubject(null)}
+            className="flex items-center gap-2 text-foreground/60 hover:text-foreground mb-6 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-sm">Back to subjects</span>
+          </button>
+
+          {/* Subject header */}
+          <div className="text-center mb-8">
+            <div
+              className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center text-3xl shadow-lg"
+              style={{ backgroundColor: subjectStyle.color + "30" }}
             >
-              Change Subject
-            </button>
+              {subjectStyle.icon}
+            </div>
+            <h2 className="text-3xl font-bold gradient-text mb-2">{selectedSubject.name}</h2>
+            <p className="text-foreground/60">Select a topic to start learning</p>
           </div>
-          <p className="text-foreground/60 mb-6">Select a topic to start learning</p>
 
           {loadingTopics ? (
-            <div className="text-center py-8">
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
               <p className="text-foreground/60">Loading topics...</p>
             </div>
           ) : error ? (
-            <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-              <p className="text-destructive">{error}</p>
+            <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl">
+              <p className="text-destructive text-center">{error}</p>
             </div>
           ) : topics.length === 0 ? (
-            <div className="p-4 bg-secondary rounded-lg">
+            <div className="glass-card p-6 rounded-xl text-center">
               <p className="text-foreground/60">No topics available for this subject.</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {topics.map((topic) => (
+            <div className="space-y-3 max-h-[400px] overflow-y-auto chat-scroll pr-2">
+              {topics.map((topic, index) => (
                 <button
                   key={topic.id}
                   onClick={() => handleTopicSelect(topic)}
-                  className="w-full p-4 text-left bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
+                  className="w-full selection-card flex items-center gap-4 text-left group animate-slide-up"
+                  style={{ animationDelay: `${index * 0.05}s` }}
                   disabled={loading}
                 >
-                  {topic.name}
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                    style={{ backgroundColor: subjectStyle.color + "20" }}
+                  >
+                    <Sparkles className="w-5 h-5" style={{ color: subjectStyle.color }} />
+                  </div>
+                  <div className="flex-1">
+                    <span className="font-medium text-foreground">{topic.name}</span>
+                  </div>
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                  ) : (
+                    <ChevronRight className="w-5 h-5 text-foreground/30 group-hover:text-primary transition-colors" />
+                  )}
                 </button>
               ))}
             </div>
@@ -258,6 +334,8 @@ export function ChatInterface({ subjectId: initialSubjectId, subjectName: initia
   }
 
   // Chat interface
+  const chatSubjectStyle = getSubjectStyle(selectedSubject.name)
+
   return (
     <div className="flex h-full">
       {/* AI Avatar Section */}
@@ -266,21 +344,49 @@ export function ChatInterface({ subjectId: initialSubjectId, subjectName: initia
       </div>
 
       {/* Chat Section */}
-      <div className="w-1/2 flex flex-col">
-        <div className="p-4 border-b border-border">
-          <h2 className="text-xl font-bold">
-            {selectedSubject.name} Tutor
-          </h2>
-          <p className="text-sm text-foreground/60">Topic: {selectedTopic.name}</p>
+      <div className="w-1/2 flex flex-col bg-gradient-to-b from-background to-secondary/20">
+        {/* Enhanced chat header */}
+        <div className="p-4 border-b border-border glass">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-xl"
+              style={{ backgroundColor: chatSubjectStyle.color + "20" }}
+            >
+              {chatSubjectStyle.icon}
+            </div>
+            <div className="flex-1">
+              <h2 className="text-lg font-bold text-foreground">
+                {selectedSubject.name} Tutor
+              </h2>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
+                  <GraduationCap className="w-3 h-3" />
+                  {selectedTopic.name}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${loading ? 'bg-yellow-500 animate-pulse' : 'bg-green-500'}`} />
+              <span className="text-xs text-foreground/50">
+                {loading ? 'Thinking...' : 'Online'}
+              </span>
+            </div>
+          </div>
         </div>
 
         {error && (
-          <div className="p-3 mx-4 mt-4 bg-destructive/10 border border-destructive/30 rounded-lg">
+          <div className="p-3 mx-4 mt-4 bg-destructive/10 border border-destructive/30 rounded-xl animate-slide-up">
             <p className="text-sm text-destructive">{error}</p>
           </div>
         )}
 
-        <MessageList messages={messages} loading={loading} />
+        <MessageList
+          messages={messages}
+          loading={loading}
+          subjectName={selectedSubject.name}
+          topicName={selectedTopic.name}
+          onQuestionClick={handleSendMessage}
+        />
         <MessageInput onSend={handleSendMessage} disabled={loading} />
       </div>
     </div>
