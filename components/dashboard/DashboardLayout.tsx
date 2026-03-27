@@ -19,14 +19,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     className: "",
   })
   const [loading, setLoading] = useState(true)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("sidebarCollapsed") === "true"
+    }
+    return false
+  })
 
   useEffect(() => {
-    // Check if user is logged in
     const token = localStorage.getItem("token")
     const userDataStr = localStorage.getItem("user")
 
     if (!token || !userDataStr) {
-      // Not logged in, redirect to login
       router.push("/login")
       return
     }
@@ -35,16 +39,23 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       const userData: User = JSON.parse(userDataStr)
       setUser({
         name: userData.name || "User",
-        className: "", // We can fetch class name from API if needed
+        className: "",
       })
     } catch {
-      // Invalid user data, redirect to login
       router.push("/login")
       return
     }
 
     setLoading(false)
   }, [router])
+
+  const handleToggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      localStorage.setItem("sidebarCollapsed", String(next))
+      return next
+    })
+  }
 
   if (loading) {
     return (
@@ -56,7 +67,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen bg-background">
-      <Sidebar user={user} />
+      <Sidebar user={user} collapsed={sidebarCollapsed} onToggle={handleToggleSidebar} />
       <main className="flex-1 overflow-y-auto">{children}</main>
     </div>
   )

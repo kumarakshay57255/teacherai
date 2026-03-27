@@ -169,6 +169,20 @@ export async function adminPut<T>(
   })
 }
 
+export async function adminPost<T>(
+  endpoint: string,
+  body?: unknown
+): Promise<ApiResponse<T>> {
+  return adminRequest<T>(endpoint, {
+    method: "POST",
+    body: body ? JSON.stringify(body) : undefined,
+  })
+}
+
+export async function adminDelete<T>(endpoint: string): Promise<ApiResponse<T>> {
+  return adminRequest<T>(endpoint, { method: "DELETE" })
+}
+
 // Admin file upload helper (multipart/form-data)
 async function adminUpload<T>(
   endpoint: string,
@@ -310,12 +324,77 @@ export interface SubTopic {
   topicId: string
 }
 
+// Roadmap types
+export interface Chapter {
+  id: string
+  name: string
+  subjectId: string
+  order: number
+  description?: string
+  topics: TopicWithProgress[]
+}
+
+export interface TopicWithProgress {
+  id: string
+  name: string
+  chapterId: string
+  order: number
+  lessonCount: number
+  mcqCount: number
+  videoUrl?: string
+  progress: TopicProgress
+}
+
+export interface TopicProgress {
+  learnDone: boolean
+  quizBestScore: number
+  quizTotalQuestions: number
+  notesViewed: boolean
+  videoWatched: boolean
+  xpEarned: number
+}
+
+export interface RoadmapData {
+  subjectId: string
+  subjectName: string
+  chapters: Chapter[]
+}
+
+export interface GamificationStats {
+  totalXp: number
+  todayXp: number
+  dailyGoal: number
+  streak: number
+  weeklyXp: number[]
+  achievements: Achievement[]
+}
+
+export interface Achievement {
+  id: string
+  name: string
+  icon: string
+  description: string
+  current: number
+  target: number
+  unlocked: boolean
+}
+
+export interface OverallProgress {
+  totalTopics: number
+  learnCompleted: number
+  quizCompleted: number
+  notesCompleted: number
+  videoCompleted: number
+}
+
 // Tutor types
 export interface TutorSession {
   id: string
   userId: string
   subjectId: string
   topicId: string
+  teacherName?: string
+  teachingStyle?: string
   createdAt: string
 }
 
@@ -330,6 +409,9 @@ export interface TutorMessage {
 export interface SendMessageResponse {
   userMessage: TutorMessage
   tutorMessage: TutorMessage
+  visual?: unknown
+  avatarVideo?: string | null
+  spokenSummary?: string | null
 }
 
 // User profile update types
@@ -383,14 +465,14 @@ export const academicApi = {
 export const userApi = {
   getProfile: () => authGet<User>("/user/me"),
 
-  updateProfile: (data: { board_id?: string; class_id?: string }) =>
+  updateProfile: (data: { board_id?: string; class_id?: string; language?: string }) =>
     authPut<UpdateProfileResponse>("/user/me", data),
 }
 
 // Tutor API functions (authenticated)
 export const tutorApi = {
   // Create a new tutoring session
-  createSession: (data: { subjectId: string; topicId: string }) =>
+  createSession: (data: { subjectId: string; topicId: string; teacherName?: string; teachingStyle?: string; teacherPersonality?: string; teacherGender?: string; language?: string }) =>
     authPost<TutorSession>("/tutor/session", data),
 
   // Get all sessions for the current user
@@ -403,6 +485,57 @@ export const tutorApi = {
   // Send a message and get AI response
   sendMessage: (data: { sessionId: string; content: string }) =>
     authPost<SendMessageResponse>("/tutor/message", data),
+}
+
+// ==================== ROADMAP & PROGRESS API ====================
+
+export const progressApi = {
+  getRoadmap: (subjectId: string) =>
+    authGet<RoadmapData>(`/progress/roadmap/${subjectId}`),
+
+  updateActivity: (topicId: string, activity: "learn" | "quiz" | "notes" | "video", data?: Record<string, unknown>) =>
+    authPost<{ message: string; xpEarned: number }>(`/progress/activity`, { topicId, activity, ...data }),
+
+  getStats: () =>
+    authGet<GamificationStats>("/progress/stats"),
+
+  getOverallProgress: (subjectId: string) =>
+    authGet<OverallProgress>(`/progress/overall/${subjectId}`),
+}
+
+// Quiz API
+export interface QuizQuestion {
+  id: string
+  question: string
+  options: { key: string; text: string }[]
+}
+
+export interface QuizResult {
+  questionId: string
+  selectedOption: string
+  correctOption: string
+  isCorrect: boolean
+  explanation?: string
+}
+
+export interface QuizSubmitResponse {
+  score: number
+  total: number
+  results: QuizResult[]
+}
+
+export const quizApi = {
+  getQuestions: (topicId: string) =>
+    authGet<QuizQuestion[]>(`/progress/quiz/${topicId}`),
+
+  submitQuiz: (topicId: string, answers: { questionId: string; selectedOption: string }[]) =>
+    authPost<QuizSubmitResponse>("/progress/quiz/submit", { topicId, answers }),
+}
+
+// Notes API
+export const notesApi = {
+  getNotes: (topicId: string) =>
+    authGet<{ content: string }>(`/progress/notes/${topicId}`),
 }
 
 // ==================== ADMIN TYPES ====================
@@ -456,6 +589,59 @@ export interface TextToSpeechResponse {
 
 // ==================== ADMIN API FUNCTIONS ====================
 
+// Admin subject with counts
+export interface AdminSubject {
+  id: string
+  name: string
+  classId: string
+  _count: { chapters: number; topics: number }
+}
+
+// Admin chapter with topics
+export interface AdminChapter {
+  id: string
+  name: string
+  subjectId: string
+  order: number
+  description: string | null
+  boardVariant: string
+  topics: AdminTopic[]
+}
+
+export interface AdminTopic {
+  id: string
+  name: string
+  subjectId: string
+  chapterId: string | null
+  order: number
+  boardVariant: string
+  _count: { quizQuestions: number }
+  topicNotes: { id: string } | null
+}
+
+export interface AdminQuizQuestion {
+  id: string
+  topicId: string
+  question: string
+  optionA: string
+  optionB: string
+  optionC: string
+  optionD: string
+  correctOption: string
+  explanation: string | null
+}
+
+export interface GenerateQuizResponse {
+  count: number
+  questions: AdminQuizQuestion[]
+}
+
+export interface TopicNotesData {
+  id?: string
+  topicId: string
+  content: string
+}
+
 export const adminApi = {
   // Admin login (email + password)
   login: (email: string, password: string) =>
@@ -475,6 +661,68 @@ export const adminApi = {
   // Activate a user
   activateUser: (userId: string) =>
     adminPut<AdminActionResponse>(`/admin/users/${userId}/activate`),
+
+  // Subject CRUD
+  getSubjectsByClass: (classId: string) =>
+    adminGet<AdminSubject[]>(`/admin/subjects/${classId}`),
+
+  createSubject: (data: { name: string; classId: string }) =>
+    adminPost<AdminSubject>("/admin/subjects", data),
+
+  updateSubject: (id: string, data: { name: string }) =>
+    adminPut<AdminSubject>(`/admin/subjects/${id}`, data),
+
+  deleteSubject: (id: string) =>
+    adminDelete<AdminActionResponse>(`/admin/subjects/${id}`),
+
+  // Chapter CRUD
+  getChaptersBySubject: (subjectId: string) =>
+    adminGet<AdminChapter[]>(`/admin/chapters/${subjectId}`),
+
+  createChapter: (data: { name: string; subjectId: string; order?: number; description?: string; boardVariant?: string }) =>
+    adminPost<AdminChapter>("/admin/chapters", data),
+
+  updateChapter: (id: string, data: { name?: string; order?: number; description?: string; boardVariant?: string }) =>
+    adminPut<AdminChapter>(`/admin/chapters/${id}`, data),
+
+  deleteChapter: (id: string) =>
+    adminDelete<AdminActionResponse>(`/admin/chapters/${id}`),
+
+  // Topic CRUD
+  createTopic: (data: { name: string; subjectId: string; chapterId?: string; order?: number; boardVariant?: string }) =>
+    adminPost<AdminTopic>("/admin/topics", data),
+
+  updateTopic: (id: string, data: { name?: string; order?: number; chapterId?: string; boardVariant?: string }) =>
+    adminPut<AdminTopic>(`/admin/topics/${id}`, data),
+
+  deleteTopic: (id: string) =>
+    adminDelete<AdminActionResponse>(`/admin/topics/${id}`),
+
+  // Quiz CRUD
+  getQuizByTopic: (topicId: string) =>
+    adminGet<AdminQuizQuestion[]>(`/admin/quiz/${topicId}`),
+
+  createQuizQuestion: (data: Omit<AdminQuizQuestion, "id">) =>
+    adminPost<AdminQuizQuestion>("/admin/quiz", data),
+
+  updateQuizQuestion: (id: string, data: Partial<AdminQuizQuestion>) =>
+    adminPut<AdminQuizQuestion>(`/admin/quiz/${id}`, data),
+
+  deleteQuizQuestion: (id: string) =>
+    adminDelete<AdminActionResponse>(`/admin/quiz/${id}`),
+
+  generateQuiz: (topicId: string) =>
+    adminPost<GenerateQuizResponse>("/admin/quiz/generate", { topicId }),
+
+  // Notes
+  getTopicNotes: (topicId: string) =>
+    adminGet<TopicNotesData>(`/admin/notes/${topicId}`),
+
+  saveTopicNotes: (topicId: string, content: string) =>
+    adminPost<TopicNotesData>(`/admin/notes/${topicId}`, { content }),
+
+  generateNotes: (topicId: string) =>
+    adminPost<TopicNotesData>("/admin/notes/generate", { topicId }),
 
   // Upload syllabus PDF
   uploadSyllabus: (
@@ -505,6 +753,99 @@ export const adminApi = {
     if (subTopicId) formData.append("subTopicId", subTopicId)
     return adminUpload<KnowledgeUploadResponse>("/admin/chapter/upload", formData)
   },
+}
+
+// ==================== TEXTBOOK PIPELINE API ====================
+
+export interface TextbookDraftSummary {
+  id: string
+  subjectId: string
+  subjectName: string
+  fileName: string
+  status: "processing" | "ready" | "published" | "failed"
+  errorMessage?: string
+  pageCount: number
+  chapterCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ExtractedMcq {
+  question: string
+  optionA: string
+  optionB: string
+  optionC: string
+  optionD: string
+  correctOption: string
+  explanation?: string
+}
+
+export interface ExtractedTopic {
+  name: string
+  order: number
+  notes: string
+  mcqs: ExtractedMcq[]
+}
+
+export interface ExtractedChapter {
+  name: string
+  order: number
+  description?: string
+  topics: ExtractedTopic[]
+}
+
+export interface ExtractedData {
+  chapters: ExtractedChapter[]
+}
+
+export interface TextbookDraftFull {
+  id: string
+  subjectId: string
+  fileName: string
+  status: string
+  extractedData: ExtractedData | null
+  errorMessage?: string
+  pageCount: number
+  createdAt: string
+  updatedAt: string
+  subject: { name: string; classId: string }
+}
+
+export interface PublishResult {
+  message: string
+  totalChapters: number
+  totalTopics: number
+  totalMcqs: number
+}
+
+export const textbookApi = {
+  // Upload textbook PDF
+  upload: (file: File, subjectId: string) => {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("subjectId", subjectId)
+    return adminUpload<{ message: string; draftId: string; status: string }>("/textbook/upload", formData)
+  },
+
+  // Get all drafts
+  getDrafts: (subjectId?: string) =>
+    adminGet<TextbookDraftSummary[]>(`/textbook/drafts${subjectId ? `?subjectId=${subjectId}` : ""}`),
+
+  // Get single draft with full extracted data
+  getDraft: (draftId: string) =>
+    adminGet<TextbookDraftFull>(`/textbook/draft/${draftId}`),
+
+  // Update draft extracted data
+  updateDraft: (draftId: string, extractedData: ExtractedData) =>
+    adminPut<{ message: string }>(`/textbook/draft/${draftId}`, { extractedData }),
+
+  // Publish draft
+  publish: (draftId: string) =>
+    adminPost<PublishResult>(`/textbook/draft/${draftId}/publish`),
+
+  // Delete draft
+  deleteDraft: (draftId: string) =>
+    adminDelete<{ message: string }>(`/textbook/draft/${draftId}`),
 }
 
 // ==================== VOICE API FUNCTIONS ====================

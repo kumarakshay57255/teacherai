@@ -461,3 +461,479 @@ body {
 .sound-wave-bar:nth-child(3) {
   animation-delay: 0.2s;
 }
+
+/* ==================== WHITEBOARD PANEL ==================== */
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes teacher-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes teacher-writing {
+  0% { transform: rotate(-1deg) translateY(-2px); }
+  100% { transform: rotate(1deg) translateY(0); }
+}
+
+@keyframes board-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes board-wipe-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes board-thinking-dot {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
+.cursor-blink {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: #1a3028;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  animation: cursor-blink 1s step-end infinite;
+}
+
+.teacher-idle {
+  animation: teacher-idle 2s ease-in-out infinite;
+}
+
+.teacher-writing {
+  animation: teacher-writing 0.3s ease-in-out alternate infinite;
+}
+
+.whiteboard-surface {
+  background: #f5f0e8;
+  animation: board-fade-in 0.4s ease-out;
+}
+
+.whiteboard-surface-exit {
+  animation: board-wipe-out 0.3s ease-out forwards;
+}
+
+.whiteboard-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 29px,
+    rgba(100, 130, 110, 0.35) 29px,
+    rgba(100, 130, 110, 0.35) 30px
+  );
+}
+
+.whiteboard-text {
+  font-family: 'Courier New', Courier, monospace;
+  color: #1a3028;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.chalk-tray {
+  background: linear-gradient(180deg, #5a3208 0%, #6b3e11 40%, #4a2a06 100%);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), inset 0 -1px 2px rgba(255,255,255,0.1);
+}
+
+.board-thinking-dot {
+  animation: board-thinking-dot 1.4s ease-in-out infinite;
+}
+
+.board-thinking-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.board-thinking-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* ==================== ROADMAP ==================== */
+
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4); }
+  50% { box-shadow: 0 0 20px 6px rgba(124, 58, 237, 0.25); }
+}
+
+@keyframes connector-glow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 100%; }
+}
+
+@keyframes score-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.roadmap-node-complete {
+  border: 2px solid #22c55e;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
+}
+
+.roadmap-node-current {
+  border: 2px solid #7c3aed;
+  animation: node-pulse 2s ease-in-out infinite;
+}
+
+.roadmap-node-upcoming {
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  opacity: 0.7;
+}
+
+.roadmap-node-upcoming:hover {
+  opacity: 1;
+}
+
+.roadmap-connector {
+  width: 3px;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.5) 0%, rgba(124, 58, 237, 0.1) 100%);
+}
+
+.roadmap-connector-complete {
+  background: linear-gradient(180deg, #22c55e 0%, rgba(34, 197, 94, 0.3) 100%);
+}
+
+.progress-ring-bg {
+  stroke: rgba(124, 58, 237, 0.15);
+}
+
+.progress-ring-fill {
+  transition: stroke-dashoffset 0.8s ease-out;
+}
+
+.score-pop {
+  animation: score-pop 0.4s ease-out;
+}
+
+.roadmap-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.roadmap-scroll::-webkit-scrollbar-track {
+  background: rgba(39, 39, 63, 0.3);
+  border-radius: 3px;
+}
+
+.roadmap-scroll::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.4);
+  border-radius: 3px;
+}
+
+.roadmap-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.6);
+}
+
+/* ==================== QUIZ ==================== */
+
+@keyframes quiz-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.quiz-wrong {
+  animation: quiz-shake 0.4s ease-out;
+}
+
+.quiz-correct {
+  animation: score-pop 0.4s ease-out;
+}
+
+/* ==================== VISUAL CANVAS ANIMATIONS ==================== */
+
+@keyframes visual-fadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes visual-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.4); }
+}
+
+@keyframes visual-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px currentColor); }
+  50% { filter: drop-shadow(0 0 8px currentColor); }
+}
+
+@keyframes visual-bounce {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  75% { transform: translateY(1px); }
+}
+
+@keyframes visual-grow {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes visual-draw {
+  from { stroke-dashoffset: 100%; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes visual-flow-particle {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+.visual-fadeIn {
+  animation: visual-fadeIn 0.6s ease-out forwards;
+}
+
+.visual-pulse {
+  animation: visual-fadeIn 0.6s ease-out forwards, visual-pulse 2s ease-in-out 0.6s infinite;
+}
+
+.visual-glow {
+  animation: visual-fadeIn 0.6s ease-out forwards, visual-glow 2s ease-in-out 0.6s infinite;
+}
+
+.visual-bounce {
+  animation: visual-fadeIn 0.6s ease-out forwards, visual-bounce 1.5s ease-in-out 0.6s infinite;
+}
+
+.visual-grow {
+  animation: visual-grow 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.visual-shake {
+  animation: quiz-shake 0.4s ease-out;
+}
+
+.visual-highlighted {
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.5));
+}
+
+.visual-connection-flow line {
+  stroke-dasharray: 8 4;
+  animation: visual-dash 1s linear infinite;
+}
+
+@keyframes visual-dash {
+  to { stroke-dashoffset: -12; }
+}
+
+/* ==================== Teacher Avatar Animations ==================== */
+
+@keyframes teacher-idle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes teacher-talking-nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(-2deg); }
+  75% { transform: translateY(-1px) rotate(2deg); }
+}
+
+@keyframes teacher-thinking-tilt {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-5deg) scale(0.97); }
+}
+
+@keyframes teacher-celebrating-bounce {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25% { transform: translateY(-6px) scale(1.05) rotate(-3deg); }
+  50% { transform: translateY(0) scale(1); }
+  75% { transform: translateY(-6px) scale(1.05) rotate(3deg); }
+}
+
+@keyframes teacher-pointing-lean {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  50% { transform: translateX(3px) rotate(2deg); }
+}
+
+@keyframes teacher-speech-bar {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1.3); }
+}
+
+@keyframes teacher-think-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+  30% { opacity: 1; transform: scale(1.2); }
+}
+
+.teacher-avatar-idle {
+  animation: teacher-idle-float 3s ease-in-out infinite;
+}
+
+.teacher-avatar-talking {
+  animation: teacher-talking-nod 0.8s ease-in-out infinite;
+}
+
+.teacher-avatar-thinking {
+  animation: teacher-thinking-tilt 2s ease-in-out infinite;
+}
+
+.teacher-avatar-celebrating {
+  animation: teacher-celebrating-bounce 0.6s ease-in-out infinite;
+}
+
+.teacher-avatar-pointing {
+  animation: teacher-pointing-lean 1.5s ease-in-out infinite;
+}
+
+.teacher-speech-bar {
+  animation: teacher-speech-bar 0.5s ease-in-out infinite;
+}
+
+.teacher-think-dot {
+  animation: teacher-think-dot 1.4s ease-in-out infinite;
+}
+
+/* ==================== Mermaid.js Styles ==================== */
+
+.mermaid-container svg {
+  display: block;
+}
+
+/* Node shapes */
+.mermaid-container .node rect {
+  rx: 10;
+  ry: 10;
+  stroke-width: 2;
+  fill: #1e1b4b !important;
+  stroke: #7c3aed !important;
+}
+
+.mermaid-container .node polygon {
+  stroke-width: 2;
+  fill: #1e1b4b !important;
+  stroke: #7c3aed !important;
+}
+
+.mermaid-container .node circle,
+.mermaid-container .node ellipse {
+  stroke-width: 2;
+  fill: #1e1b4b !important;
+  stroke: #7c3aed !important;
+}
+
+/* Node text */
+.mermaid-container .node .nodeLabel,
+.mermaid-container .node span {
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+/* Edge path */
+.mermaid-container .edgePath path {
+  stroke: #a78bfa !important;
+  stroke-width: 2 !important;
+}
+
+/* Edge labels */
+.mermaid-container .edgeLabel {
+  background-color: #0f0a1f !important;
+}
+.mermaid-container .edgeLabel span {
+  color: #c4b5fd !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+/* Arrowheads */
+.mermaid-container .marker {
+  fill: #a78bfa !important;
+  stroke: #a78bfa !important;
+}
+
+/* Cluster/subgraph */
+.mermaid-container .cluster rect {
+  fill: rgba(124, 58, 237, 0.06) !important;
+  stroke: rgba(124, 58, 237, 0.25) !important;
+  rx: 14;
+  ry: 14;
+}
+
+/* === ANIMATION KEYFRAMES === */
+
+/* Node entrance: scale up + fade in */
+@keyframes mmd-node-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mmd-node-enter {
+  opacity: 0;
+  transform-origin: center center;
+  transform-box: fill-box;
+  animation: mmd-node-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Edge draw-in: stroke-dashoffset to 0 */
+@keyframes mmd-edge-draw-in {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.mmd-edge-draw {
+  opacity: 0.3;
+  animation: mmd-edge-draw-in 0.6s ease-out forwards;
+}
+
+/* Edge label fade in */
+@keyframes mmd-label-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mmd-label-enter {
+  opacity: 0;
+  animation: mmd-label-fade 0.4s ease forwards;
+}
+
+/* Flowing dashes on edges after entrance */
+@keyframes mmd-dash-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.mmd-edge-flow {
+  animation: mmd-dash-flow 1.2s linear infinite !important;
+  stroke-dasharray: 8 4 !important;
+  stroke-dashoffset: 0 !important;
+  opacity: 1 !important;
+}
+
+/* ==================== Excalidraw Overrides ==================== */
+
+.excalidraw-container .excalidraw {
+  --color-primary: #7c3aed;
+  height: 100%;
+}
+
+.excalidraw-container .excalidraw .App-toolbar {
+  background: rgba(26, 26, 36, 0.9);
+  border-color: rgba(255, 255, 255, 0.1);
+}

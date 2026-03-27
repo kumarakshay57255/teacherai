@@ -1,13 +1,32 @@
 "use client"
 
+import Image from "next/image"
 import { BookOpen, Brain, Lightbulb, Sparkles, GraduationCap } from "lucide-react"
+import { Teacher, TeachingStyle } from "@/lib/teachers"
 
 interface AIAvatarProps {
   isActive: boolean
   subject?: string
+  teacher?: Teacher
+  teachingStyle?: TeachingStyle
 }
 
-export function AIAvatar({ isActive, subject }: AIAvatarProps) {
+const styleColors: Record<string, string> = {
+  "Strict & Serious": "from-blue-500 to-indigo-600",
+  "Chill & Funny": "from-orange-400 to-pink-500",
+  "Story-based": "from-emerald-500 to-teal-600",
+}
+
+const styleBg: Record<string, string> = {
+  "Strict & Serious": "bg-blue-500/10 text-blue-400",
+  "Chill & Funny": "bg-orange-500/10 text-orange-400",
+  "Story-based": "bg-emerald-500/10 text-emerald-400",
+}
+
+export function AIAvatar({ isActive, subject, teacher, teachingStyle }: AIAvatarProps) {
+  const gradientClass = teachingStyle ? styleColors[teachingStyle] : "from-primary via-purple-600 to-pink-600"
+  const badgeClass = teachingStyle ? styleBg[teachingStyle] : "bg-primary/10 text-primary"
+
   return (
     <div className="relative h-full flex flex-col items-center justify-center bg-gradient-to-br from-background via-secondary/50 to-background overflow-hidden">
       {/* Animated background particles */}
@@ -62,24 +81,34 @@ export function AIAvatar({ isActive, subject }: AIAvatarProps) {
           }`}
         >
           {/* Gradient background with glow */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-purple-600 to-pink-600 opacity-90" />
+          <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${gradientClass} opacity-90`} />
 
           {/* Inner circle with avatar */}
-          <div className="relative w-48 h-48 rounded-full bg-gradient-to-br from-card to-secondary flex items-center justify-center border-4 border-primary/30">
-            {/* Animated face */}
-            <div className="relative">
-              {/* Eyes */}
-              <div className="flex gap-8 mb-4">
-                <div className={`w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center ${isActive ? 'animate-pulse' : ''}`}>
-                  <div className="w-2 h-2 rounded-full bg-white" />
+          <div className="relative w-48 h-48 rounded-full bg-gradient-to-br from-card to-secondary flex items-center justify-center border-4 border-primary/30 overflow-hidden">
+            {teacher ? (
+              /* DiceBear avatar */
+              <Image
+                src={teacher.avatarUrl}
+                alt={teacher.name}
+                width={192}
+                height={192}
+                className="w-full h-full object-cover"
+                unoptimized
+              />
+            ) : (
+              /* Fallback: generic robot face */
+              <div className="relative">
+                <div className="flex gap-8 mb-4">
+                  <div className={`w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center ${isActive ? 'animate-pulse' : ''}`}>
+                    <div className="w-2 h-2 rounded-full bg-white" />
+                  </div>
+                  <div className={`w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center ${isActive ? 'animate-pulse' : ''}`}>
+                    <div className="w-2 h-2 rounded-full bg-white" />
+                  </div>
                 </div>
-                <div className={`w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center ${isActive ? 'animate-pulse' : ''}`}>
-                  <div className="w-2 h-2 rounded-full bg-white" />
-                </div>
+                <div className="w-12 h-6 mx-auto border-b-4 border-primary rounded-b-full" />
               </div>
-              {/* Smile */}
-              <div className="w-12 h-6 mx-auto border-b-4 border-primary rounded-b-full" />
-            </div>
+            )}
 
             {/* Sparkle effect when active */}
             {isActive && (
@@ -93,19 +122,26 @@ export function AIAvatar({ isActive, subject }: AIAvatarProps) {
         {/* Status indicator */}
         <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-medium transition-all duration-300 ${
           isActive
-            ? "bg-gradient-to-r from-primary to-purple-600 text-white"
+            ? `bg-gradient-to-r ${gradientClass} text-white`
             : "bg-card border border-border text-foreground/60"
         }`}>
           {isActive ? "Thinking..." : "Ready to help!"}
         </div>
       </div>
 
-      {/* Subject and tutor info */}
+      {/* Teacher info */}
       <div className="mt-12 text-center">
         <h2 className="text-2xl font-bold gradient-text mb-1">
-          {subject ? `${subject} Tutor` : "AI Tutor"}
+          {teacher ? teacher.name : subject ? `${subject} Tutor` : "AI Tutor"}
         </h2>
-        <p className="text-foreground/50 text-sm">Your personal learning assistant</p>
+        <p className="text-foreground/50 text-sm mb-3">
+          {teacher ? teacher.catchphrase : "Your personal learning assistant"}
+        </p>
+        {teachingStyle && (
+          <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${badgeClass}`}>
+            {teachingStyle}
+          </span>
+        )}
       </div>
 
       {/* Quick tips */}

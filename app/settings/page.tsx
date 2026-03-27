@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
 import { Button } from "@/components/ui/button"
 import { academicApi, userApi, Board, Class, User } from "@/lib/api"
+import { useLanguage, LANGUAGE_OPTIONS, Language } from "@/lib/i18n/LanguageProvider"
 
 export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(null)
@@ -16,6 +17,8 @@ export default function SettingsPage() {
   const [loadingClasses, setLoadingClasses] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
+  const { language, setLanguage, t } = useLanguage()
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>(language)
 
   // Load user data and boards on mount
   useEffect(() => {
@@ -94,6 +97,7 @@ export default function SettingsPage() {
     const response = await userApi.updateProfile({
       board_id: selectedBoardId,
       class_id: selectedClassId,
+      language: selectedLanguage,
     })
 
     if (response.data) {
@@ -101,7 +105,9 @@ export default function SettingsPage() {
       const updatedUser = response.data.user
       localStorage.setItem("user", JSON.stringify(updatedUser))
       setUser(updatedUser)
-      setSuccess("Profile updated successfully!")
+      // Apply language change
+      setLanguage(selectedLanguage)
+      setSuccess(t("settings.updated"))
     } else {
       setError(response.error || "Failed to update profile")
     }
@@ -112,7 +118,8 @@ export default function SettingsPage() {
   // Check if there are unsaved changes
   const hasChanges =
     selectedBoardId !== (user?.boardId || "") ||
-    selectedClassId !== (user?.classId || "")
+    selectedClassId !== (user?.classId || "") ||
+    selectedLanguage !== language
 
   if (loading) {
     return (
@@ -127,7 +134,7 @@ export default function SettingsPage() {
   return (
     <DashboardLayout>
       <div className="p-8 max-w-2xl">
-        <h1 className="text-3xl font-bold mb-8">Settings</h1>
+        <h1 className="text-3xl font-bold mb-8">{t("settings.title")}</h1>
 
         {error && (
           <div className="p-4 mb-6 bg-destructive/10 border border-destructive/30 rounded-lg">
@@ -143,7 +150,7 @@ export default function SettingsPage() {
 
         {/* Profile Information */}
         <div className="bg-card border border-border rounded-lg p-6 mb-6">
-          <h2 className="text-xl font-semibold mb-4">Profile Information</h2>
+          <h2 className="text-xl font-semibold mb-4">{t("settings.profile")}</h2>
 
           <div className="space-y-4">
             <div>
@@ -171,9 +178,33 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        {/* Language Preference */}
+        <div className="bg-card border border-border rounded-lg p-6 mb-6">
+          <h2 className="text-xl font-semibold mb-1">{t("settings.language")}</h2>
+          <p className="text-sm text-foreground/50 mb-4">{t("settings.languageDesc")}</p>
+
+          <div className="grid grid-cols-3 gap-3">
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setSelectedLanguage(opt.value)}
+                className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                  selectedLanguage === opt.value
+                    ? "border-primary bg-primary/10"
+                    : "border-border hover:border-foreground/20 hover:bg-accent/50"
+                }`}
+              >
+                <span className="text-2xl">{opt.flag}</span>
+                <span className="font-medium text-sm">{opt.label}</span>
+                <span className="text-xs text-foreground/50">{opt.nativeLabel}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Academic Settings */}
         <div className="bg-card border border-border rounded-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Academic Settings</h2>
+          <h2 className="text-xl font-semibold mb-4">{t("settings.academic")}</h2>
 
           <div className="space-y-4">
             {/* Board Selection */}

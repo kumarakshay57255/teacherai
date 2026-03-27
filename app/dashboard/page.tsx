@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout"
 import { SubjectPill } from "@/components/dashboard/SubjectPill"
 import { academicApi, Subject, User } from "@/lib/api"
-import { Sparkles, BookOpen, Brain, Trophy, Loader2 } from "lucide-react"
+import { Sparkles, BookOpen, Brain, Trophy, Loader2, Map } from "lucide-react"
+import Link from "next/link"
 
 export default function DashboardPage() {
   const [subjects, setSubjects] = useState<Subject[]>([])
@@ -127,11 +128,18 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Bottom tip */}
+        {/* Roadmap CTA */}
         {!loading && subjects.length > 0 && (
-          <div className="mt-8 text-center animate-fade-in animation-delay-2">
-            <p className="text-foreground/40 text-sm">
-              Tip: Click on any subject card to start chatting with your AI tutor
+          <div className="mt-8 animate-fade-in animation-delay-2">
+            <Link
+              href="/roadmap"
+              className="flex items-center justify-center gap-3 mx-auto w-fit px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-600 text-white font-medium hover:shadow-lg hover:shadow-primary/25 transition-all hover:translate-y-[-2px]"
+            >
+              <Map className="w-5 h-5" />
+              <span>View Learning Roadmap</span>
+            </Link>
+            <p className="text-foreground/40 text-sm text-center mt-3">
+              Follow your structured learning path with levels, quizzes & achievements
             </p>
           </div>
         )}

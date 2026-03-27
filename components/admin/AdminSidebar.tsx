@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   FileText,
+  BookUp2,
 } from "lucide-react"
 
 interface NavItem {
@@ -25,10 +26,11 @@ const navItems: NavItem[] = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Home },
   { name: "Students", href: "/admin/students", icon: Users },
   { name: "Knowledge", href: "/admin/knowledge", icon: FileText },
+  { name: "Textbook", href: "/admin/textbook", icon: BookUp2 },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Chats", href: "/admin/chats", icon: MessageSquare },
   { name: "Subjects", href: "/admin/subjects", icon: BookOpen },
-  { name: "Courses", href: "/admin/courses", icon: Layers },
+  { name: "Curriculum", href: "/admin/curriculum", icon: Layers },
   { name: "Activity", href: "/admin/activity", icon: Activity },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ]

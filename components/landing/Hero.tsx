@@ -86,13 +86,6 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Animated Robot/AI Illustration */}
-        <div className="mt-16 relative animate-float">
-          <div className="mx-auto w-64 h-64 bg-gradient-to-br from-primary/30 to-purple-600/30 rounded-full blur-2xl"></div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-8xl">🤖</div>
-          </div>
-        </div>
       </div>
     </section>
   )
